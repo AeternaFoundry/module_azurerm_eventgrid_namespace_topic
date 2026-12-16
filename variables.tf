@@ -35,11 +35,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventgrid_namespace_topics : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.eventgrid_namespace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_namespace_topics : (
         v.event_retention_in_days == null || (v.event_retention_in_days >= 1 && v.event_retention_in_days <= 7)
       )
     ])
     error_message = "must be between 1 and 7"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
